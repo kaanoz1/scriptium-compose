@@ -22,10 +22,10 @@ build-frontend-prod:
 	docker compose $(PROD_FILES) --env-file $(PROD_ENV) build frontend
 
 up-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) up -d --build
+	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) up -d
 
 up-prod:
-	docker compose $(PROD_FILES) --env-file $(PROD_ENV) up -d --build
+	docker compose $(PROD_FILES) --env-file $(PROD_ENV) up -d
 
 up-db-pre:
 	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) up -d db
@@ -86,3 +86,4 @@ restart-frontend-pre:
 	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) restart frontend
 
 reboot-pre: down up-pre
+
