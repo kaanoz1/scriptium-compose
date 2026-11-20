@@ -8,7 +8,7 @@ This repository consists of predefined docker-compose files and orchestration co
 Before starting, ensure you have the following installed:
 
 - Docker & Docker Compose (Latest version)
-- Node.js v24+ & npm (To initialize the frontend/Prisma)
+- Node.js v24+ & npm (To initialize the frontend)
 - GNU Make (To run the shorthand commands)
 - Git
 
@@ -35,7 +35,7 @@ git clone https://github.com/kaanoz1/scriptium-frontend.git
 
 # Initialize Frontend
 cd scriptium-frontend 
-npm install && npx prisma generate && npx prisma db push
+npm install
 cd ..
 
 # Configuration

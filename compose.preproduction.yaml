@@ -32,13 +32,10 @@ services:
       context: ../scriptium-frontend
       args:
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
-        - DATABASE_URL=${DATABASE_URL}
     ports:
       - "3000:3000"
     env_file:
       - ./envs/.env.preproduction
-    volumes:
-      - ../scriptium-frontend/prisma/dev.db:/app/prisma/dev.db
     depends_on:
       - backend
     restart: always
