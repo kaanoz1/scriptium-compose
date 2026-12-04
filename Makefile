@@ -58,6 +58,28 @@ ps: ## List containers
 clean: ## Remove unused Docker data (affects every project on this machine)
 	docker system prune -f
 
+.PHONY: config pull rebuild deploy shell ollama-models
+
+config: ## Validate the merged compose configuration
+	$(COMPOSE) config -q && echo "$(STAGE) config OK"
+
+pull: ## Pull the latest prebuilt images (db, ollama)
+	$(COMPOSE) pull --ignore-buildable $(S)
+
+rebuild: ## Build images without cache
+	$(COMPOSE) build --no-cache $(S)
+
+deploy: ## Pull, build and start everything, removing stale containers
+	$(COMPOSE) pull --ignore-buildable
+	$(COMPOSE) build
+	$(COMPOSE) up -d --remove-orphans
+
+shell: ## Open a shell in a container (S=backend by default)
+	$(COMPOSE) exec $(or $(S),backend) sh
+
+ollama-models: ## List the models Ollama has pulled
+	$(COMPOSE) exec ollama ollama list
+
 BACKUP_DIR := backups
 .PHONY: psql db-backup db-restore
 
