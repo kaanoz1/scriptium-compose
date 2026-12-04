@@ -1,2 +1,3 @@
-envs/.env.preproduction
-envs/.env.production
+envs/.env.*
+!envs/.env.example
+backups/
