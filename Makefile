@@ -1,89 +1,74 @@
-PREPROD_FILES = -f compose.base.yaml -f compose.preproduction.yaml
-PROD_FILES = -f compose.base.yaml -f compose.production.yaml
-PREPROD_ENV = envs/.env.preproduction
-PROD_ENV = envs/.env.production
+# Usage: make <command> [ENV=pre|prod] [S=service]
+# ENV defaults to pre. S limits a command to one service (db, backend, frontend, ollama).
 
-build-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) build
+ifneq ($(origin ENV),command line)
+  ENV := pre
+endif
 
-build-prod:
-	docker compose $(PROD_FILES) --env-file $(PROD_ENV) build
+ifeq ($(ENV),prod)
+  STAGE := production
+else ifeq ($(ENV),pre)
+  STAGE := preproduction
+else
+  $(error ENV must be pre or prod, got '$(ENV)')
+endif
 
-build-backend-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) build backend
+COMPOSE := docker compose -f compose.base.yaml -f compose.$(STAGE).yaml --env-file envs/.env.$(STAGE)
+S ?=
 
-build-backend-prod:
-	docker compose $(PROD_FILES) --env-file $(PROD_ENV) build backend
+# Asks before destructive commands. Pass YES=1 to skip the prompt.
+define confirm
+	@[ "$(YES)" = 1 ] || { printf '%s [y/N] ' "$(1)"; read ans; [ "$$ans" = y ] || { echo "Aborted."; exit 1; }; }
+endef
 
-build-frontend-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) build frontend
+.DEFAULT_GOAL := help
+.PHONY: help build up down down-v restart reboot logs ps clean
 
-build-frontend-prod:
-	docker compose $(PROD_FILES) --env-file $(PROD_ENV) build frontend
+help: ## Show this help
+	@echo "Usage: make <command> [ENV=pre|prod] [S=service]"
+	@echo
+	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
 
-up-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) up -d
+build: ## Build images
+	$(COMPOSE) build $(S)
 
-up-prod:
-	docker compose $(PROD_FILES) --env-file $(PROD_ENV) up -d
+up: ## Start services in the background
+	$(COMPOSE) up -d $(S)
 
-up-db-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) up -d db
+down: ## Stop and remove containers
+	$(COMPOSE) down
 
-up-db-prod:
-	docker compose $(PROD_FILES) --env-file $(PROD_ENV) up -d db
+down-v: ## Stop and remove containers and volumes (deletes the database and models)
+	$(call confirm,This deletes the $(STAGE) database and Ollama models. Continue?)
+	$(COMPOSE) down -v
 
-up-backend-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) up -d backend
+restart: ## Restart services
+	$(COMPOSE) restart $(S)
 
-up-backend-prod:
-	docker compose $(PROD_FILES) --env-file $(PROD_ENV) up -d backend
+reboot: ## Recreate all services (down, then up)
+	$(COMPOSE) down
+	$(COMPOSE) up -d
 
-up-frontend-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) up -d frontend
+logs: ## Follow logs
+	$(COMPOSE) logs -f $(S)
 
-up-frontend-prod:
-	docker compose $(PROD_FILES) --env-file $(PROD_ENV) up -d frontend
+ps: ## List containers
+	$(COMPOSE) ps
 
-up-ollama-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) up -d ollama
-
-up-ollama-prod:
-	docker compose $(PROD_FILES) --env-file $(PROD_ENV) up -d ollama
-
-down:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) down
-
-down-v:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) down -v
-
-clean:
+clean: ## Remove unused Docker data (affects every project on this machine)
 	docker system prune -f
-	docker image prune -f
 
-logs:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) logs -f
+# Older command names, kept so existing scripts and docs keep working.
+LEGACY := build-pre build-prod up-pre up-prod reboot-pre
+LEGACY_SVC := $(foreach c,build up restart,$(foreach s,db backend frontend ollama,$(foreach e,pre prod,$(c)-$(s)-$(e))))
+LEGACY_LOGS := $(addprefix logs-,db backend frontend ollama)
+.PHONY: $(LEGACY) $(LEGACY_SVC) $(LEGACY_LOGS)
 
-logs-backend:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) logs -f backend
+$(LEGACY):
+	@$(MAKE) --no-print-directory $(word 1,$(subst -, ,$@)) ENV=$(word 2,$(subst -, ,$@))
 
-logs-frontend:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) logs -f frontend
+$(LEGACY_SVC):
+	@$(MAKE) --no-print-directory $(word 1,$(subst -, ,$@)) S=$(word 2,$(subst -, ,$@)) ENV=$(word 3,$(subst -, ,$@))
 
-logs-db:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) logs -f db
-
-logs-ollama:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) logs -f ollama
-
-ps:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) ps
-
-restart-backend-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) restart backend
-
-restart-frontend-pre:
-	docker compose $(PREPROD_FILES) --env-file $(PREPROD_ENV) restart frontend
-
-reboot-pre: down up-pre
-
+$(LEGACY_LOGS):
+	@$(MAKE) --no-print-directory logs S=$(@:logs-%=%)
