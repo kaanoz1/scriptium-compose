@@ -58,6 +58,24 @@ ps: ## List containers
 clean: ## Remove unused Docker data (affects every project on this machine)
 	docker system prune -f
 
+BACKUP_DIR := backups
+.PHONY: psql db-backup db-restore
+
+psql: ## Open a psql shell in the database
+	$(COMPOSE) exec db sh -c 'psql -U "$$POSTGRES_USER" "$$POSTGRES_DB"'
+
+db-backup: ## Dump the database to backups/
+	@mkdir -p $(BACKUP_DIR)
+	@f=$(BACKUP_DIR)/$(STAGE)-$$(date +%Y%m%d-%H%M%S).dump; \
+	$(COMPOSE) exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" -Fc "$$POSTGRES_DB"' > "$$f.part" \
+		&& mv "$$f.part" "$$f" && echo "Saved $$f" \
+		|| { rm -f "$$f.part"; echo "Backup failed."; exit 1; }
+
+db-restore: ## Restore a dump (FILE=backups/<file>.dump)
+	@[ -f "$(FILE)" ] || { echo "Usage: make db-restore FILE=backups/<file>.dump [ENV=pre|prod]"; exit 1; }
+	$(call confirm,This overwrites the $(STAGE) database with $(FILE). Continue?)
+	$(COMPOSE) exec -T db sh -c 'pg_restore -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --clean --if-exists --no-owner' < $(FILE)
+
 # Older command names, kept so existing scripts and docs keep working.
 LEGACY := build-pre build-prod up-pre up-prod reboot-pre
 LEGACY_SVC := $(foreach c,build up restart,$(foreach s,db backend frontend ollama,$(foreach e,pre prod,$(c)-$(s)-$(e))))
