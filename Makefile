@@ -74,6 +74,13 @@ deploy: ## Pull, build and start everything, removing stale containers
 	$(COMPOSE) build
 	$(COMPOSE) up -d --remove-orphans
 
+APP_REPOS := ../scriptium-backend ../scriptium-frontend
+.PHONY: update
+
+update: ## Pull backend and frontend, then rebuild their images (does not start or touch data)
+	@for r in $(APP_REPOS); do echo "Pulling $$r"; git -C $$r pull --ff-only || exit 1; done
+	$(COMPOSE) build backend frontend
+
 shell: ## Open a shell in a container (S=backend by default)
 	$(COMPOSE) exec $(or $(S),backend) sh
 
