@@ -80,6 +80,14 @@ shell: ## Open a shell in a container (S=backend by default)
 ollama-models: ## List the models Ollama has pulled
 	$(COMPOSE) exec ollama ollama list
 
+.PHONY: setup
+
+setup: ## Create missing env files from envs/.env.example
+	@for e in preproduction production; do \
+		if [ -f envs/.env.$$e ]; then echo "envs/.env.$$e exists, skipped"; \
+		else cp envs/.env.example envs/.env.$$e && echo "envs/.env.$$e created, fill in its values"; fi; \
+	done
+
 BACKUP_DIR := backups
 .PHONY: psql db-backup db-restore
 
