@@ -19,9 +19,6 @@ services:
       - "8080:8080"
     env_file:
       - ./envs/.env.preproduction
-    depends_on:
-      - db
-      - ollama
     restart: always
 
   frontend:
