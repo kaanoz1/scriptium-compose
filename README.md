@@ -40,18 +40,39 @@ cd ..
 
 # Configuration
 cd scriptium-compose
-cd envs
-cp .env.example .env.preproduction
-cp .env.example .env.production
+make setup
 ```
 
-Fill .env* files.
+`make setup` creates `envs/.env.preproduction` and `envs/.env.production` from `envs/.env.example`. Fill in their values.
 
 Build and run the whole project:
 
 ```bash
-make build-pre && make up-pre
+make build && make up
 ```
+
+## Commands
+
+Run `make` to list every command. Commands target preproduction by default. Add `ENV=prod` for production and `S=<service>` (`db`, `backend`, `frontend`, `ollama`) to limit a command to one service:
+
+```bash
+make up ENV=prod             # start production
+make logs S=backend          # follow backend logs
+make build ENV=prod S=frontend
+```
+
+| Command | Description |
+|---|---|
+| `build`, `rebuild`, `up`, `down`, `restart`, `reboot`, `logs`, `ps` | Usual Docker Compose actions |
+| `deploy` | Pull images, build and start, removing stale containers |
+| `config` | Validate the merged compose configuration |
+| `db-backup` | Dump the database to `backups/` |
+| `db-restore FILE=backups/<file>.dump` | Restore a dump (asks first) |
+| `psql`, `shell` | Open a database or container shell |
+| `ollama-models` | List the models Ollama has pulled |
+| `down-v` | Also delete volumes: the database and models (asks first, `YES=1` skips the prompt) |
+
+Older names such as `make up-pre` and `make build-backend-prod` still work.
 
 ## Repository Links:
 
