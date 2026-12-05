@@ -74,12 +74,17 @@ deploy: ## Pull, build and start everything, removing stale containers
 	$(COMPOSE) build
 	$(COMPOSE) up -d --remove-orphans
 
-APP_REPOS := ../scriptium-backend ../scriptium-frontend ../scriptium-discord-bot
+REPOS := . ../scriptium-backend ../scriptium-frontend ../scriptium-discord-bot
+APP_SERVICES := backend frontend discord-bot
 .PHONY: update
 
-update: ## Pull backend, frontend and Discord bot, then rebuild their images (does not start or touch data)
-	@for r in $(APP_REPOS); do echo "Pulling $$r"; git -C $$r pull --ff-only || exit 1; done
-	$(COMPOSE) build backend frontend discord-bot
+update: ## Pull every repo, rebuild the app images and recreate the containers that changed (keeps data)
+	@for r in $(REPOS); do \
+		echo "Pulling $$r"; \
+		git -C $$r pull --ff-only || { echo "Could not fast-forward $$r. Commit, stash or rebase it first."; exit 1; }; \
+	done
+	$(COMPOSE) build $(or $(S),$(APP_SERVICES))
+	$(COMPOSE) up -d $(or $(S),$(APP_SERVICES))
 
 shell: ## Open a shell in a container (S=backend by default)
 	$(COMPOSE) exec $(or $(S),backend) sh

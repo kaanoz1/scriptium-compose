@@ -68,7 +68,7 @@ make build ENV=prod S=frontend
 |---|---|
 | `build`, `rebuild`, `up`, `down`, `restart`, `reboot`, `logs`, `ps` | Usual Docker Compose actions |
 | `deploy` | Pull images, build and start, removing stale containers |
-| `update` | Pull the latest backend, frontend and Discord bot code and rebuild their images, without starting them or touching data |
+| `update` | Pull this repo, backend, frontend and Discord bot, rebuild their images and recreate the containers whose image changed. Data is kept |
 | `config` | Validate the merged compose configuration |
 | `db-backup` | Dump the database to `backups/` |
 | `db-restore FILE=backups/<file>.dump` | Restore a dump (asks first) |
