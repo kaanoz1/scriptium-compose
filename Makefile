@@ -16,6 +16,9 @@ endif
 COMPOSE := docker compose -f compose.base.yaml -f compose.$(STAGE).yaml --env-file envs/.env.$(STAGE)
 S ?=
 
+# Without build attestations a cached rebuild keeps its image ID, so `up` only recreates containers that really changed.
+export BUILDX_NO_DEFAULT_ATTESTATIONS := 1
+
 # Asks before destructive commands. Pass YES=1 to skip the prompt.
 define confirm
 	@[ "$(YES)" = 1 ] || { printf '%s [y/N] ' "$(1)"; read ans; [ "$$ans" = y ] || { echo "Aborted."; exit 1; }; }
