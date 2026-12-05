@@ -78,6 +78,22 @@ make build ENV=prod S=frontend
 
 Older names such as `make up-pre` and `make build-backend-prod` still work.
 
+## Database access in production
+
+Production publishes Postgres on the server's loopback only (`127.0.0.1:5432`), so it is never reachable from the internet. To connect from another machine, open an SSH tunnel and point the client at the local end:
+
+```bash
+ssh -N -L 15432:127.0.0.1:5432 user@server   # then connect to localhost:15432
+```
+
+A client running in Docker on Linux cannot reach the tunnel through `localhost`. Bind the tunnel to the Docker bridge instead and use `host.docker.internal:15432` in the client:
+
+```bash
+ssh -N -L 172.17.0.1:15432:127.0.0.1:5432 user@server
+```
+
+For backups no tunnel is needed: `make db-backup ENV=prod`.
+
 ## Repository Links:
 
 - [Frontend (Nextjs/React)](https://github.com/kaanoz1/scriptium-frontend)
