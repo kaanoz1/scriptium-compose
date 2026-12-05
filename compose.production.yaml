@@ -13,6 +13,7 @@ services:
     extends:
       file: compose.base.yaml
       service: backend
+    image: scriptium-backend:production
     ports:
       - "8080:8080"
     env_file:
@@ -23,6 +24,7 @@ services:
     extends:
       file: compose.base.yaml
       service: frontend
+    image: scriptium-frontend:production
     build:
       context: ../scriptium-frontend
       args:
@@ -39,6 +41,7 @@ services:
     extends:
       file: compose.base.yaml
       service: discord-bot
+    image: scriptium-discord-bot:production
     env_file:
       - ./envs/.env.production
     depends_on:
