@@ -19,7 +19,7 @@ git clone https://github.com/kaanoz/scriptium-compose.git
 cd scriptium-compose
 ```
 
-For other parts of scriptium check out our [Frontend](https://github.com/kaanoz1/scriptium-frontend) and [Backend](https://github.com/kaanoz1/scriptium-backend).
+For other parts of scriptium check out our [Frontend](https://github.com/kaanoz1/scriptium-frontend), [Backend](https://github.com/kaanoz1/scriptium-backend) and [Discord Bot](https://github.com/kaanoz1/scriptium-discord-bot).
 
 For all in one go with **Docker**. Execute this command:
 
@@ -32,6 +32,7 @@ cd scriptium
 git clone https://github.com/kaanoz1/scriptium-compose.git
 git clone https://github.com/kaanoz1/scriptium-backend.git
 git clone https://github.com/kaanoz1/scriptium-frontend.git
+git clone https://github.com/kaanoz1/scriptium-discord-bot.git
 
 # Initialize Frontend
 cd scriptium-frontend 
@@ -45,6 +46,8 @@ make setup
 
 `make setup` creates `envs/.env.preproduction` and `envs/.env.production` from `envs/.env.example`. Fill in their values.
 
+The Discord bot does not start without `DISCORD_TOKEN`, `SCRIPTIUM_API_URL` and `SCRIPTIUM_SITE_URL`. Its container resolves names through 1.1.1.1 and 8.8.8.8, because some ISPs block Discord at the DNS level.
+
 Build and run the whole project:
 
 ```bash
@@ -53,7 +56,7 @@ make build && make up
 
 ## Commands
 
-Run `make` to list every command. Commands target preproduction by default. Add `ENV=prod` for production and `S=<service>` (`db`, `backend`, `frontend`, `ollama`) to limit a command to one service:
+Run `make` to list every command. Commands target preproduction by default. Add `ENV=prod` for production and `S=<service>` (`db`, `backend`, `frontend`, `discord-bot`, `ollama`) to limit a command to one service:
 
 ```bash
 make up ENV=prod             # start production
@@ -65,7 +68,7 @@ make build ENV=prod S=frontend
 |---|---|
 | `build`, `rebuild`, `up`, `down`, `restart`, `reboot`, `logs`, `ps` | Usual Docker Compose actions |
 | `deploy` | Pull images, build and start, removing stale containers |
-| `update` | Pull the latest backend and frontend code and rebuild their images, without starting them or touching data |
+| `update` | Pull the latest backend, frontend and Discord bot code and rebuild their images, without starting them or touching data |
 | `config` | Validate the merged compose configuration |
 | `db-backup` | Dump the database to `backups/` |
 | `db-restore FILE=backups/<file>.dump` | Restore a dump (asks first) |
@@ -79,6 +82,7 @@ Older names such as `make up-pre` and `make build-backend-prod` still work.
 
 - [Frontend (Nextjs/React)](https://github.com/kaanoz1/scriptium-frontend)
 - [Backend (.NET 10)](https://github.com/kaanoz1/scriptium-backend)
+- [Discord Bot (Rust)](https://github.com/kaanoz1/scriptium-discord-bot)
 
 
 ## 📄 License
