@@ -1,5 +1,5 @@
 # Usage: make <command> [ENV=pre|prod] [S=service]
-# ENV defaults to pre. S limits a command to one service (db, backend, frontend, ollama).
+# ENV defaults to pre. S limits a command to one service (db, backend, frontend, discord-bot, ollama).
 
 ifneq ($(origin ENV),command line)
   ENV := pre
@@ -74,12 +74,12 @@ deploy: ## Pull, build and start everything, removing stale containers
 	$(COMPOSE) build
 	$(COMPOSE) up -d --remove-orphans
 
-APP_REPOS := ../scriptium-backend ../scriptium-frontend
+APP_REPOS := ../scriptium-backend ../scriptium-frontend ../scriptium-discord-bot
 .PHONY: update
 
-update: ## Pull backend and frontend, then rebuild their images (does not start or touch data)
+update: ## Pull backend, frontend and Discord bot, then rebuild their images (does not start or touch data)
 	@for r in $(APP_REPOS); do echo "Pulling $$r"; git -C $$r pull --ff-only || exit 1; done
-	$(COMPOSE) build backend frontend
+	$(COMPOSE) build backend frontend discord-bot
 
 shell: ## Open a shell in a container (S=backend by default)
 	$(COMPOSE) exec $(or $(S),backend) sh
