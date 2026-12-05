@@ -37,6 +37,16 @@ services:
       - backend
     restart: always
 
+  discord-bot:
+    extends:
+      file: compose.base.yaml
+      service: discord-bot
+    env_file:
+      - ./envs/.env.preproduction
+    depends_on:
+      - backend
+    restart: always
+
   ollama:
     extends:
       file: compose.base.yaml
